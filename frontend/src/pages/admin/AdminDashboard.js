@@ -10,6 +10,7 @@ import {
   Trophy, 
   DollarSign, 
   FileCheck,
+  CreditCard,
   Settings,
   ArrowLeft,
   RefreshCw,
