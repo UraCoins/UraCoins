@@ -19,6 +19,8 @@ import ReferralsPage from "./pages/ReferralsPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminRaffles from "./pages/admin/AdminRaffles";
 import AdminClaims from "./pages/admin/AdminClaims";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminReferrals from "./pages/admin/AdminReferrals";
 
 // Components
 import { BottomNav } from "./components/BottomNav";
