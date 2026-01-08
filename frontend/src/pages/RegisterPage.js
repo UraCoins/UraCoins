@@ -1,20 +1,23 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../lib/api';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { toast } from 'sonner';
-import { Loader2, Mail, Lock, User, Phone, CreditCard, Calendar, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Loader2, Mail, Lock, User, Phone, CreditCard, Calendar, ArrowRight, ArrowLeft, Gift } from 'lucide-react';
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_c3464ba8-5a89-41fc-9f12-72a11cc6063b/artifacts/hu8fw5xx_LOGO%20ALDIA.PNG";
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [referrerName, setReferrerName] = useState('');
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -24,7 +27,25 @@ export default function RegisterPage() {
     birth_date: '',
     password: '',
     confirm_password: '',
+    referred_by: searchParams.get('ref') || '',
   });
+
+  // Validate referral code on mount
+  useEffect(() => {
+    const validateRef = async () => {
+      const refCode = searchParams.get('ref');
+      if (refCode) {
+        try {
+          const result = await api.validateReferralCode(refCode);
+          setReferrerName(result.referrer_name);
+        } catch (error) {
+          // Invalid code, clear it
+          setFormData(prev => ({ ...prev, referred_by: '' }));
+        }
+      }
+    };
+    validateRef();
+  }, [searchParams]);
 
   const handleChange = (field) => (e) => {
     setFormData({ ...formData, [field]: e.target.value });
