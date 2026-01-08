@@ -19,15 +19,13 @@ export function Header() {
     <header className="sticky top-0 z-50 glass-header">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2" data-testid="header-logo">
-          <img 
-            src={LOGO_URL} 
-            alt="AlDía" 
-            className="h-10 w-auto"
-            style={{ 
-              filter: 'drop-shadow(0 0 0 transparent)',
-              mixBlendMode: 'multiply'
-            }}
-          />
+          <div className="h-10 w-auto bg-slate-800 rounded-lg px-2 py-1">
+            <img 
+              src={LOGO_URL} 
+              alt="AlDía" 
+              className="h-full w-auto object-contain"
+            />
+          </div>
         </Link>
 
         <div className="flex items-center gap-3">
