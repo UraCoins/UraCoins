@@ -230,18 +230,52 @@ export default function AdminDashboard() {
           </Card>
         </Link>
 
+        <Link to="/admin/payments">
+          <Card className="card-base card-interactive border-amber-200">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center">
+                  <CreditCard className="w-5 h-5 text-amber-500" />
+                </div>
+                <div>
+                  <p className="font-medium">Pagos Pendientes</p>
+                  <p className="text-xs text-muted-foreground">Aprobar pagos Nequi</p>
+                </div>
+              </div>
+              <ArrowLeft className="w-5 h-5 text-muted-foreground rotate-180" />
+            </CardContent>
+          </Card>
+        </Link>
+
         <Link to="/admin/claims">
           <Card className="card-base card-interactive">
             <CardContent className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center">
-                  <FileCheck className="w-5 h-5 text-amber-500" />
+                <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
+                  <FileCheck className="w-5 h-5 text-success" />
                 </div>
                 <div>
                   <p className="font-medium">Reclamos de Premio</p>
                   <p className="text-xs text-muted-foreground">
                     {dashboard?.pending_claims || 0} pendientes
                   </p>
+                </div>
+              </div>
+              <ArrowLeft className="w-5 h-5 text-muted-foreground rotate-180" />
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link to="/admin/referrals">
+          <Card className="card-base card-interactive">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-purple-500" />
+                </div>
+                <div>
+                  <p className="font-medium">Ranking Referidos</p>
+                  <p className="text-xs text-muted-foreground">Premio mensual $1M</p>
                 </div>
               </div>
               <ArrowLeft className="w-5 h-5 text-muted-foreground rotate-180" />
