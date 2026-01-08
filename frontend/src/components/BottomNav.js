@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { Home, Ticket, Trophy, Clock, User } from 'lucide-react';
+import { Home, Ticket, Trophy, Users, User } from 'lucide-react';
 
 const navItems = [
   { to: '/', icon: Home, label: 'Inicio' },
-  { to: '/my-tickets', icon: Ticket, label: 'Mis Tickets' },
+  { to: '/my-tickets', icon: Ticket, label: 'Tickets' },
   { to: '/ranking', icon: Trophy, label: 'Ranking' },
-  { to: '/history', icon: Clock, label: 'Historial' },
+  { to: '/referrals', icon: Users, label: 'Invitar' },
   { to: '/profile', icon: User, label: 'Perfil' },
 ];
 
