@@ -129,12 +129,13 @@ export default function RegisterPage() {
       <div className="w-full max-w-md space-y-6">
         {/* Logo */}
         <div className="text-center">
-          <img 
-            src={LOGO_URL} 
-            alt="AlDía" 
-            className="h-14 mx-auto mb-2"
-            style={{ filter: 'drop-shadow(0 0 0 transparent)' }}
-          />
+          <div className="inline-block bg-slate-800 rounded-xl px-4 py-2 mb-2">
+            <img 
+              src={LOGO_URL} 
+              alt="AlDía" 
+              className="h-14"
+            />
+          </div>
         </div>
 
         {/* Referral Banner */}
