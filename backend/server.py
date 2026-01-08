@@ -661,20 +661,18 @@ async def buy_tickets(request: PurchaseRequest, user = Depends(get_current_user)
     
     # Check available tickets
     available = raffle["total_tickets"] - raffle["sold_tickets"]
+    # Count pending purchases too
+    pending_tickets = await db.purchases.aggregate([
+        {"$match": {"raffle_id": request.raffle_id, "status": {"$in": ["pending_payment", "pending_approval"]}}},
+        {"$group": {"_id": None, "total": {"$sum": "$total_tickets"}}}
+    ]).to_list(1)
+    pending_count = pending_tickets[0]["total"] if pending_tickets else 0
+    available = available - pending_count
+    
     if available < package.total_tickets:
         raise HTTPException(status_code=400, detail=f"Solo quedan {available} tickets disponibles")
     
-    # Get existing ticket numbers
-    existing_tickets = await db.tickets.find(
-        {"raffle_id": request.raffle_id},
-        {"number": 1, "_id": 0}
-    ).to_list(10000)
-    existing_numbers = set(t["number"] for t in existing_tickets)
-    
-    # Generate new ticket numbers
-    new_numbers = generate_ticket_numbers(package.total_tickets, existing_numbers, raffle["total_tickets"])
-    
-    # Create purchase
+    # Create purchase (pending payment)
     purchase_id = str(uuid.uuid4())
     purchase_doc = {
         "id": purchase_id,
@@ -684,47 +682,16 @@ async def buy_tickets(request: PurchaseRequest, user = Depends(get_current_user)
         "bonus_tickets": package.bonus_tickets,
         "total_tickets": package.total_tickets,
         "amount_paid": package.price,
-        "ticket_numbers": new_numbers,
-        "status": "completed",  # Simulated payment always succeeds
-        "payment_method": "simulated",
+        "ticket_numbers": [],  # Will be assigned after payment approval
+        "status": "pending_payment",  # Waiting for Nequi payment
+        "payment_method": "nequi",
+        "payment_reference": purchase_id[:8].upper(),
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
     await db.purchases.insert_one(purchase_doc)
     
-    # Create tickets
-    ticket_docs = []
-    for number in new_numbers:
-        ticket_docs.append({
-            "id": str(uuid.uuid4()),
-            "raffle_id": request.raffle_id,
-            "number": number,
-            "user_id": user["id"],
-            "purchase_id": purchase_id,
-            "is_winner": False,
-            "created_at": datetime.now(timezone.utc).isoformat()
-        })
-    
-    await db.tickets.insert_many(ticket_docs)
-    
-    # Update raffle sold count
-    new_sold = raffle["sold_tickets"] + package.total_tickets
-    update_data = {"sold_tickets": new_sold}
-    
-    # Check progress milestones
-    progress = (new_sold / raffle["total_tickets"]) * 100
-    
-    if progress >= 100:
-        # Start 10-minute countdown
-        countdown_end = datetime.now(timezone.utc) + timedelta(minutes=10)
-        update_data["status"] = "countdown"
-        update_data["countdown_end"] = countdown_end.isoformat()
-        logger.info(f"Sorteo {raffle['id']} llegó al 100%! Countdown iniciado.")
-    
-    await db.raffles.update_one({"id": request.raffle_id}, {"$set": update_data})
-    
-    # Log notification events (would be sent via email/SMS in production)
-    logger.info(f"[NOTIFICACION] Compra confirmada para {user['email']}: {package.total_tickets} tickets")
+    logger.info(f"[COMPRA] Nueva compra pendiente de pago: {purchase_id} - {package.total_tickets} tickets")
     
     return PurchaseResponse(
         id=purchase_id,
@@ -734,8 +701,8 @@ async def buy_tickets(request: PurchaseRequest, user = Depends(get_current_user)
         bonus_tickets=package.bonus_tickets,
         total_tickets=package.total_tickets,
         amount_paid=package.price,
-        ticket_numbers=new_numbers,
-        status="completed",
+        ticket_numbers=[],
+        status="pending_payment",
         created_at=purchase_doc["created_at"]
     )
 
