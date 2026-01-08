@@ -548,16 +548,23 @@ class AlDiaAPITester:
         if self.test_user_registration():
             self.test_phone_verification()
         
+        # Test referral system
+        self.test_referral_system()
+        self.test_user_registration_with_referral()
+        
         # Raffle functionality
         self.test_raffle_endpoints()
         self.test_ranking_endpoint()
         
-        # Ticket purchase (requires verified user)
-        self.test_ticket_purchase()
+        # Nequi payment flow
+        purchase_id = self.test_nequi_payment_flow()
         self.test_user_tickets()
         
         # Admin functionality
         self.test_admin_endpoints()
+        self.test_admin_referral_ranking()
+        if purchase_id:
+            self.test_admin_payment_approval(purchase_id)
         self.test_create_new_raffle()
         
         return self.generate_report()
