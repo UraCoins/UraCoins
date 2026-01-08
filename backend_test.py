@@ -299,6 +299,166 @@ class AlDiaAPITester:
         if success:
             self.log(f"✅ User purchases retrieved: {len(data)} purchases")
 
+    def test_referral_system(self):
+        """Test referral system endpoints"""
+        self.log("=== Testing Referral System ===")
+        
+        if not self.user_token:
+            self.log("❌ No user token for referral tests")
+            return False
+        
+        headers = {'Authorization': f'Bearer {self.user_token}'}
+        
+        # Get my referral info
+        success, data, _ = self.make_request('GET', '/referrals/my-info', headers=headers)
+        if success:
+            referral_code = data.get('referral_code', '')
+            if referral_code.startswith('ALDIA-') and len(referral_code) == 12:
+                self.log(f"✅ Referral code format correct: {referral_code}")
+            else:
+                self.log(f"❌ Invalid referral code format: {referral_code}")
+            
+            self.log(f"   Total referrals: {data.get('total_referrals', 0)}")
+            self.log(f"   Monthly referrals: {data.get('monthly_referrals', 0)}")
+            self.log(f"   Free tickets earned: {data.get('free_tickets_earned', 0)}")
+            self.log(f"   Referral link: {data.get('referral_link', '')[:50]}...")
+            
+            # Test referral code validation
+            if referral_code:
+                success_val, val_data, _ = self.make_request('GET', f'/referrals/validate/{referral_code}')
+                if success_val and val_data.get('valid'):
+                    self.log(f"✅ Referral code validation works")
+                else:
+                    self.log(f"❌ Referral code validation failed")
+        
+        # Get referral ranking
+        success, data, _ = self.make_request('GET', '/referrals/ranking')
+        if success:
+            self.log(f"✅ Referral ranking: {len(data)} entries")
+        
+        # Get my rewards
+        success, data, _ = self.make_request('GET', '/referrals/my-rewards', headers=headers)
+        if success:
+            rewards = data.get('rewards', [])
+            self.log(f"✅ My rewards: {len(rewards)} pending rewards")
+        
+        return True
+
+    def test_nequi_payment_flow(self):
+        """Test Nequi payment system"""
+        self.log("=== Testing Nequi Payment Flow ===")
+        
+        if not self.user_token or not self.active_raffle_id:
+            self.log("❌ Missing user token or raffle ID for payment test")
+            return False
+        
+        headers = {'Authorization': f'Bearer {self.user_token}'}
+        
+        # Create a purchase (should return pending_payment status)
+        purchase_data = {
+            "raffle_id": self.active_raffle_id,
+            "package_tickets": 3
+        }
+        
+        success, data, _ = self.make_request('POST', '/tickets/buy', purchase_data, headers=headers)
+        if success:
+            purchase_id = data.get('id')
+            status = data.get('status')
+            
+            if status == 'pending_payment':
+                self.log(f"✅ Purchase created with pending_payment status")
+                
+                # Get payment info
+                success_info, info_data, _ = self.make_request('GET', f'/payment/info/{purchase_id}', headers=headers)
+                if success_info:
+                    nequi_number = info_data.get('nequi_number')
+                    if nequi_number == '3013375420':
+                        self.log(f"✅ Correct Nequi number: {nequi_number}")
+                    else:
+                        self.log(f"❌ Wrong Nequi number: {nequi_number}")
+                    
+                    self.log(f"   Holder: {info_data.get('nequi_holder')}")
+                    self.log(f"   Amount: {info_data.get('amount')} COP")
+                    self.log(f"   Reference: {info_data.get('reference')}")
+                    
+                    # Submit payment proof
+                    proof_data = {
+                        "purchase_id": purchase_id,
+                        "proof_description": "Test payment proof - Nequi transfer completed"
+                    }
+                    
+                    success_proof, _, _ = self.make_request('POST', '/payment/submit-proof', proof_data, headers=headers)
+                    if success_proof:
+                        self.log(f"✅ Payment proof submitted successfully")
+                        return purchase_id
+                    else:
+                        self.log(f"❌ Payment proof submission failed")
+                else:
+                    self.log(f"❌ Failed to get payment info")
+            else:
+                self.log(f"❌ Purchase status should be pending_payment, got: {status}")
+        else:
+            self.log(f"❌ Purchase creation failed")
+        
+        return None
+
+    def test_admin_payment_approval(self, purchase_id=None):
+        """Test admin payment approval system"""
+        self.log("=== Testing Admin Payment Approval ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token for payment approval tests")
+            return
+        
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        # Get pending payments
+        success, data, _ = self.make_request('GET', '/admin/pending-payments', headers=headers)
+        if success:
+            self.log(f"✅ Pending payments retrieved: {len(data)} payments")
+            
+            if len(data) > 0:
+                # Use the first pending payment or the one we created
+                test_purchase_id = purchase_id if purchase_id else data[0].get('id')
+                
+                if test_purchase_id:
+                    # Test approve payment
+                    success_approve, approve_data, _ = self.make_request('POST', f'/admin/approve-payment/{test_purchase_id}', headers=headers)
+                    if success_approve:
+                        self.log(f"✅ Payment approved successfully")
+                        ticket_numbers = approve_data.get('ticket_numbers', [])
+                        self.log(f"   Tickets assigned: {len(ticket_numbers)}")
+                        if ticket_numbers:
+                            self.log(f"   Sample numbers: {', '.join(ticket_numbers[:3])}")
+                    else:
+                        self.log(f"❌ Payment approval failed")
+        else:
+            self.log(f"❌ Failed to get pending payments")
+
+    def test_admin_referral_ranking(self):
+        """Test admin referral ranking endpoint"""
+        self.log("=== Testing Admin Referral Ranking ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token for admin referral tests")
+            return
+        
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        success, data, _ = self.make_request('GET', '/admin/referral-ranking', headers=headers)
+        if success:
+            self.log(f"✅ Admin referral ranking retrieved")
+            self.log(f"   Month: {data.get('month', 'N/A')}")
+            self.log(f"   Prize: {data.get('prize', 0)} COP")
+            ranking = data.get('ranking', [])
+            self.log(f"   Entries: {len(ranking)} users")
+            
+            if ranking:
+                top_user = ranking[0]
+                self.log(f"   Top referrer: {top_user.get('name', 'N/A')} ({top_user.get('monthly_referrals', 0)} refs)")
+        else:
+            self.log(f"❌ Failed to get admin referral ranking")
+
     def test_admin_endpoints(self):
         """Test admin-specific endpoints"""
         self.log("=== Testing Admin Endpoints ===")
