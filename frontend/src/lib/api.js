@@ -217,6 +217,38 @@ export const api = {
       );
       return response.data;
     },
+
+    getPendingPayments: async () => {
+      const response = await axios.get(`${API_BASE}/admin/pending-payments`, {
+        headers: getAuthHeaders()
+      });
+      return response.data;
+    },
+
+    approvePayment: async (purchaseId) => {
+      const response = await axios.post(
+        `${API_BASE}/admin/approve-payment/${purchaseId}`,
+        {},
+        { headers: getAuthHeaders() }
+      );
+      return response.data;
+    },
+
+    rejectPayment: async (purchaseId) => {
+      const response = await axios.post(
+        `${API_BASE}/admin/reject-payment/${purchaseId}`,
+        {},
+        { headers: getAuthHeaders() }
+      );
+      return response.data;
+    },
+
+    getReferralRanking: async () => {
+      const response = await axios.get(`${API_BASE}/admin/referral-ranking`, {
+        headers: getAuthHeaders()
+      });
+      return response.data;
+    },
   },
 
   // Setup (for development)
