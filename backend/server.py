@@ -389,6 +389,18 @@ async def register(user_data: UserCreate):
     
     user_id = str(uuid.uuid4())
     verification_code = generate_verification_code()
+    referral_code = generate_referral_code()
+    
+    # Check if referral code is unique
+    while await db.users.find_one({"referral_code": referral_code}):
+        referral_code = generate_referral_code()
+    
+    # Process referral if provided
+    referred_by_user_id = None
+    if user_data.referred_by:
+        referrer = await db.users.find_one({"referral_code": user_data.referred_by})
+        if referrer:
+            referred_by_user_id = referrer["id"]
     
     user_doc = {
         "id": user_id,
@@ -401,12 +413,55 @@ async def register(user_data: UserCreate):
         "birth_date": user_data.birth_date,
         "is_verified": False,
         "is_admin": False,
+        "referral_code": referral_code,
+        "referred_by": referred_by_user_id,
+        "total_referrals": 0,
+        "free_tickets_earned": 0,
         "verification_code": verification_code,
         "verification_code_expires": (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
     await db.users.insert_one(user_doc)
+    
+    # If referred, create referral record and update referrer
+    if referred_by_user_id:
+        referral_record = {
+            "id": str(uuid.uuid4()),
+            "referrer_id": referred_by_user_id,
+            "referred_id": user_id,
+            "month": get_current_month_start().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.referrals.insert_one(referral_record)
+        
+        # Update referrer's total count
+        await db.users.update_one(
+            {"id": referred_by_user_id},
+            {"$inc": {"total_referrals": 1}}
+        )
+        
+        # Check if referrer earned a free ticket (every 20 referrals)
+        referrer_doc = await db.users.find_one({"id": referred_by_user_id})
+        if referrer_doc:
+            total = referrer_doc.get("total_referrals", 0)
+            earned = referrer_doc.get("free_tickets_earned", 0)
+            if total >= (earned + 1) * REFERRALS_FOR_FREE_TICKET:
+                await db.users.update_one(
+                    {"id": referred_by_user_id},
+                    {"$inc": {"free_tickets_earned": 1}}
+                )
+                # Create free ticket reward
+                reward_doc = {
+                    "id": str(uuid.uuid4()),
+                    "user_id": referred_by_user_id,
+                    "type": "referral_ticket",
+                    "tickets": 1,
+                    "claimed": False,
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+                await db.rewards.insert_one(reward_doc)
+                logger.info(f"[REWARD] Usuario {referred_by_user_id} ganó 1 ticket gratis por referidos!")
     
     # Log verification code (in production, send via SMS)
     logger.info(f"[SMS SIMULADO] Código de verificación para {user_data.phone}: {verification_code}")
