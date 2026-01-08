@@ -133,8 +133,22 @@ export default function RegisterPage() {
             src={LOGO_URL} 
             alt="AlDía" 
             className="h-14 mx-auto mb-2"
+            style={{ filter: 'drop-shadow(0 0 0 transparent)' }}
           />
         </div>
+
+        {/* Referral Banner */}
+        {referrerName && (
+          <Card className="bg-primary/10 border-primary/20">
+            <CardContent className="p-4 flex items-center gap-3">
+              <Gift className="w-8 h-8 text-primary" />
+              <div>
+                <p className="font-medium text-sm">Invitado por <strong>{referrerName}</strong></p>
+                <p className="text-xs text-muted-foreground">¡Bienvenido a AlDía!</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Progress Steps */}
         <div className="flex items-center justify-center gap-2">
