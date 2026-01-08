@@ -278,12 +278,13 @@ class AlDiaAPITester:
             return False
         
         # Create second user with referral
+        timestamp2 = datetime.now().strftime('%H%M%S') + "2"
         second_user_data = {
             "first_name": "Referred",
             "last_name": "User",
-            "email": f"referred_{datetime.now().strftime('%H%M%S')}@test.com",
-            "phone": "3009876543",
-            "document_number": "9876543210",
+            "email": f"referred_{timestamp2}@test.com",
+            "phone": f"300{timestamp2}",  # Unique phone
+            "document_number": f"987654{timestamp2}",  # Unique document
             "birth_date": "1995-01-01",
             "password": "TestPass123!",
             "referred_by": referral_code
