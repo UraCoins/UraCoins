@@ -45,11 +45,13 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="text-center">
-          <img 
-            src={LOGO_URL} 
-            alt="AlDía" 
-            className="h-16 mx-auto mb-4"
-          />
+          <div className="inline-block bg-slate-800 rounded-xl px-4 py-2 mb-4">
+            <img 
+              src={LOGO_URL} 
+              alt="AlDía" 
+              className="h-16"
+            />
+          </div>
           <p className="text-muted-foreground">La suerte es hoy</p>
         </div>
 
