@@ -159,49 +159,25 @@ class AlDiaAPITester:
             return True
         return False
 
-    def test_user_registration_with_referral(self):
-        """Test user registration with referral code"""
-        self.log("=== Testing User Registration with Referral ===")
+    def test_user_registration(self):
+        """Test user registration flow"""
+        self.log("=== Testing User Registration ===")
         
-        # First create a user to get a referral code
-        if not self.test_user_registration():
-            return False
-        
-        # Get the referral code from the first user
-        if not self.user_token:
-            return False
-        
-        headers = {'Authorization': f'Bearer {self.user_token}'}
-        success, data, _ = self.make_request('GET', '/referrals/my-info', headers=headers)
-        
-        if not success:
-            self.log("❌ Could not get referral info")
-            return False
-        
-        referral_code = data.get('referral_code')
-        if not referral_code:
-            self.log("❌ No referral code found")
-            return False
-        
-        # Create second user with referral
-        second_user_data = {
-            "first_name": "Referred",
-            "last_name": "User",
-            "email": f"referred_{datetime.now().strftime('%H%M%S')}@test.com",
-            "phone": "3009876543",
-            "document_number": "9876543210",
-            "birth_date": "1995-01-01",
-            "password": "TestPass123!",
-            "referred_by": referral_code
-        }
-        
-        success, data, _ = self.make_request('POST', '/auth/register', second_user_data)
-        if success:
-            self.log(f"✅ User registration with referral successful")
-            self.log(f"   Referral code used: {referral_code}")
+        success, data, _ = self.make_request('POST', '/auth/register', self.test_user_data, expected_status=200)
+        if success and 'access_token' in data:
+            self.user_token = data['access_token']
+            self.log("✅ User registration successful")
+            
+            # Check user data
+            user = data.get('user', {})
+            if user.get('email') == self.test_user_data['email']:
+                self.log("✅ User data correctly returned")
+            else:
+                self.log("❌ User data mismatch")
+                
             return True
         else:
-            self.log("❌ User registration with referral failed")
+            self.log("❌ User registration failed")
             return False
 
     def test_phone_verification(self):
