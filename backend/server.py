@@ -1140,6 +1140,308 @@ async def root():
 async def health_check():
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
 
+# ============ REFERRAL SYSTEM ============
+
+@api_router.get("/referrals/my-info", response_model=ReferralResponse)
+async def get_my_referral_info(user = Depends(get_current_user)):
+    """Get user's referral code and stats"""
+    # Ensure user has referral code
+    if not user.get("referral_code"):
+        referral_code = generate_referral_code()
+        while await db.users.find_one({"referral_code": referral_code}):
+            referral_code = generate_referral_code()
+        await db.users.update_one({"id": user["id"]}, {"$set": {"referral_code": referral_code}})
+        user["referral_code"] = referral_code
+    
+    # Count monthly referrals
+    month_start = get_current_month_start()
+    monthly_count = await db.referrals.count_documents({
+        "referrer_id": user["id"],
+        "month": month_start.isoformat()
+    })
+    
+    total_referrals = user.get("total_referrals", 0)
+    free_tickets_earned = user.get("free_tickets_earned", 0)
+    pending_for_next = total_referrals % REFERRALS_FOR_FREE_TICKET
+    
+    # Build referral link (will be updated when domain is set)
+    base_url = os.environ.get("FRONTEND_URL", "https://rifaaldia.preview.emergentagent.com")
+    referral_link = f"{base_url}/register?ref={user['referral_code']}"
+    
+    return ReferralResponse(
+        referral_code=user["referral_code"],
+        referral_link=referral_link,
+        total_referrals=total_referrals,
+        monthly_referrals=monthly_count,
+        free_tickets_earned=free_tickets_earned,
+        pending_tickets=pending_for_next
+    )
+
+@api_router.get("/referrals/ranking", response_model=List[ReferralRankingEntry])
+async def get_referral_ranking():
+    """Get top referrers for current month"""
+    month_start = get_current_month_start()
+    
+    pipeline = [
+        {"$match": {"month": month_start.isoformat()}},
+        {"$group": {"_id": "$referrer_id", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 10}
+    ]
+    
+    results = await db.referrals.aggregate(pipeline).to_list(10)
+    
+    ranking = []
+    for idx, entry in enumerate(results):
+        user = await db.users.find_one({"id": entry["_id"]}, {"_id": 0, "first_name": 1, "last_name": 1})
+        user_name = f"{user['first_name']} {user['last_name'][0]}." if user else "Usuario"
+        
+        ranking.append(ReferralRankingEntry(
+            user_id=entry["_id"],
+            user_name=user_name,
+            monthly_referrals=entry["count"],
+            position=idx + 1
+        ))
+    
+    return ranking
+
+@api_router.get("/referrals/my-rewards")
+async def get_my_rewards(user = Depends(get_current_user)):
+    """Get user's pending rewards"""
+    rewards = await db.rewards.find(
+        {"user_id": user["id"], "claimed": False},
+        {"_id": 0}
+    ).to_list(100)
+    
+    return {"rewards": rewards}
+
+@api_router.post("/referrals/claim-reward/{reward_id}")
+async def claim_reward(reward_id: str, user = Depends(get_current_user)):
+    """Claim a free ticket reward"""
+    reward = await db.rewards.find_one({
+        "id": reward_id,
+        "user_id": user["id"],
+        "claimed": False
+    })
+    
+    if not reward:
+        raise HTTPException(status_code=404, detail="Recompensa no encontrada o ya reclamada")
+    
+    # Get active raffle
+    raffle = await db.raffles.find_one({"status": "active"}, {"_id": 0})
+    if not raffle:
+        raise HTTPException(status_code=400, detail="No hay sorteo activo para reclamar el ticket")
+    
+    # Get existing ticket numbers
+    existing_tickets = await db.tickets.find(
+        {"raffle_id": raffle["id"]},
+        {"number": 1, "_id": 0}
+    ).to_list(10000)
+    existing_numbers = set(t["number"] for t in existing_tickets)
+    
+    # Generate ticket
+    new_numbers = generate_ticket_numbers(reward["tickets"], existing_numbers, raffle["total_tickets"])
+    
+    # Create tickets
+    for number in new_numbers:
+        ticket_doc = {
+            "id": str(uuid.uuid4()),
+            "raffle_id": raffle["id"],
+            "number": number,
+            "user_id": user["id"],
+            "purchase_id": f"reward_{reward_id}",
+            "is_winner": False,
+            "is_free": True,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.tickets.insert_one(ticket_doc)
+    
+    # Update raffle sold count
+    await db.raffles.update_one(
+        {"id": raffle["id"]},
+        {"$inc": {"sold_tickets": reward["tickets"]}}
+    )
+    
+    # Mark reward as claimed
+    await db.rewards.update_one(
+        {"id": reward_id},
+        {"$set": {"claimed": True, "claimed_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": "¡Ticket gratis reclamado!", "ticket_numbers": new_numbers}
+
+@api_router.get("/referrals/validate/{code}")
+async def validate_referral_code(code: str):
+    """Validate if a referral code exists"""
+    user = await db.users.find_one({"referral_code": code}, {"_id": 0, "first_name": 1})
+    if not user:
+        raise HTTPException(status_code=404, detail="Código de referido no válido")
+    return {"valid": True, "referrer_name": user["first_name"]}
+
+# ============ NEQUI PAYMENT SYSTEM ============
+
+@api_router.get("/payment/info/{purchase_id}", response_model=PaymentInfoResponse)
+async def get_payment_info(purchase_id: str, user = Depends(get_current_user)):
+    """Get Nequi payment info for a purchase"""
+    purchase = await db.purchases.find_one({"id": purchase_id, "user_id": user["id"]}, {"_id": 0})
+    if not purchase:
+        raise HTTPException(status_code=404, detail="Compra no encontrada")
+    
+    return PaymentInfoResponse(
+        nequi_number=NEQUI_NUMBER,
+        nequi_holder=NEQUI_HOLDER,
+        amount=purchase["amount_paid"],
+        reference=purchase_id[:8].upper()
+    )
+
+@api_router.post("/payment/submit-proof")
+async def submit_payment_proof(request: SubmitPaymentProofRequest, user = Depends(get_current_user)):
+    """Submit payment proof for admin approval"""
+    purchase = await db.purchases.find_one({
+        "id": request.purchase_id,
+        "user_id": user["id"],
+        "status": "pending_payment"
+    }, {"_id": 0})
+    
+    if not purchase:
+        raise HTTPException(status_code=404, detail="Compra no encontrada o ya procesada")
+    
+    await db.purchases.update_one(
+        {"id": request.purchase_id},
+        {"$set": {
+            "status": "pending_approval",
+            "payment_proof": request.proof_description,
+            "proof_submitted_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    logger.info(f"[PAGO] Comprobante recibido para compra {request.purchase_id}")
+    
+    return {"message": "Comprobante enviado. Tu compra será aprobada en minutos."}
+
+@api_router.get("/admin/pending-payments")
+async def get_pending_payments(admin = Depends(get_admin_user)):
+    """Get all purchases pending payment approval"""
+    purchases = await db.purchases.find(
+        {"status": "pending_approval"},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Add user info
+    for purchase in purchases:
+        user = await db.users.find_one({"id": purchase["user_id"]}, {"_id": 0, "first_name": 1, "last_name": 1, "phone": 1})
+        if user:
+            purchase["user_name"] = f"{user['first_name']} {user['last_name']}"
+            purchase["user_phone"] = user["phone"]
+    
+    return purchases
+
+@api_router.post("/admin/approve-payment/{purchase_id}")
+async def approve_payment(purchase_id: str, admin = Depends(get_admin_user)):
+    """Approve a payment and assign tickets"""
+    purchase = await db.purchases.find_one({"id": purchase_id, "status": "pending_approval"}, {"_id": 0})
+    if not purchase:
+        raise HTTPException(status_code=404, detail="Compra no encontrada o ya procesada")
+    
+    raffle = await db.raffles.find_one({"id": purchase["raffle_id"]}, {"_id": 0})
+    if not raffle:
+        raise HTTPException(status_code=400, detail="Sorteo no encontrado")
+    
+    # Get existing ticket numbers
+    existing_tickets = await db.tickets.find(
+        {"raffle_id": purchase["raffle_id"]},
+        {"number": 1, "_id": 0}
+    ).to_list(10000)
+    existing_numbers = set(t["number"] for t in existing_tickets)
+    
+    # Generate new ticket numbers
+    new_numbers = generate_ticket_numbers(purchase["total_tickets"], existing_numbers, raffle["total_tickets"])
+    
+    # Create tickets
+    for number in new_numbers:
+        ticket_doc = {
+            "id": str(uuid.uuid4()),
+            "raffle_id": purchase["raffle_id"],
+            "number": number,
+            "user_id": purchase["user_id"],
+            "purchase_id": purchase_id,
+            "is_winner": False,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.tickets.insert_one(ticket_doc)
+    
+    # Update purchase
+    await db.purchases.update_one(
+        {"id": purchase_id},
+        {"$set": {
+            "status": "completed",
+            "ticket_numbers": new_numbers,
+            "approved_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    # Update raffle sold count
+    new_sold = raffle["sold_tickets"] + purchase["total_tickets"]
+    update_data = {"sold_tickets": new_sold}
+    
+    progress = (new_sold / raffle["total_tickets"]) * 100
+    if progress >= 100:
+        countdown_end = datetime.now(timezone.utc) + timedelta(minutes=10)
+        update_data["status"] = "countdown"
+        update_data["countdown_end"] = countdown_end.isoformat()
+    
+    await db.raffles.update_one({"id": purchase["raffle_id"]}, {"$set": update_data})
+    
+    logger.info(f"[PAGO APROBADO] Compra {purchase_id}: {purchase['total_tickets']} tickets asignados")
+    
+    return {"message": "Pago aprobado", "ticket_numbers": new_numbers}
+
+@api_router.post("/admin/reject-payment/{purchase_id}")
+async def reject_payment(purchase_id: str, admin = Depends(get_admin_user)):
+    """Reject a payment"""
+    result = await db.purchases.update_one(
+        {"id": purchase_id, "status": "pending_approval"},
+        {"$set": {"status": "rejected", "rejected_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Compra no encontrada")
+    
+    return {"message": "Pago rechazado"}
+
+@api_router.get("/admin/referral-ranking")
+async def admin_get_referral_ranking(admin = Depends(get_admin_user)):
+    """Get referral ranking for admin with full details"""
+    month_start = get_current_month_start()
+    
+    pipeline = [
+        {"$match": {"month": month_start.isoformat()}},
+        {"$group": {"_id": "$referrer_id", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 20}
+    ]
+    
+    results = await db.referrals.aggregate(pipeline).to_list(20)
+    
+    ranking = []
+    for idx, entry in enumerate(results):
+        user = await db.users.find_one({"id": entry["_id"]}, {"_id": 0})
+        if user:
+            ranking.append({
+                "position": idx + 1,
+                "user_id": entry["_id"],
+                "name": f"{user['first_name']} {user['last_name']}",
+                "email": user["email"],
+                "phone": user.get("phone", ""),
+                "monthly_referrals": entry["count"],
+                "total_referrals": user.get("total_referrals", 0)
+            })
+    
+    return {
+        "month": month_start.strftime("%B %Y"),
+        "prize": MONTHLY_REFERRAL_PRIZE,
+        "ranking": ranking
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
