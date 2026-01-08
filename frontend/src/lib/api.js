@@ -103,6 +103,57 @@ export const api = {
     return response.data;
   },
 
+  // Referrals
+  getMyReferralInfo: async () => {
+    const response = await axios.get(`${API_BASE}/referrals/my-info`, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
+  getReferralRanking: async () => {
+    const response = await axios.get(`${API_BASE}/referrals/ranking`);
+    return response.data;
+  },
+
+  getMyRewards: async () => {
+    const response = await axios.get(`${API_BASE}/referrals/my-rewards`, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
+  claimReward: async (rewardId) => {
+    const response = await axios.post(
+      `${API_BASE}/referrals/claim-reward/${rewardId}`,
+      {},
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  },
+
+  validateReferralCode: async (code) => {
+    const response = await axios.get(`${API_BASE}/referrals/validate/${code}`);
+    return response.data;
+  },
+
+  // Payment
+  getPaymentInfo: async (purchaseId) => {
+    const response = await axios.get(`${API_BASE}/payment/info/${purchaseId}`, {
+      headers: getAuthHeaders()
+    });
+    return response.data;
+  },
+
+  submitPaymentProof: async (purchaseId, proofDescription) => {
+    const response = await axios.post(
+      `${API_BASE}/payment/submit-proof`,
+      { purchase_id: purchaseId, proof_description: proofDescription },
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  },
+
   // Admin
   admin: {
     getDashboard: async () => {
