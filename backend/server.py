@@ -65,6 +65,7 @@ class UserCreate(BaseModel):
     last_name: str
     document_number: str
     birth_date: str  # YYYY-MM-DD format
+    referred_by: Optional[str] = None  # Referral code of who referred this user
 
 class UserLogin(BaseModel):
     email: EmailStr
