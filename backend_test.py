@@ -252,31 +252,49 @@ class AlDiaAPITester:
         if success:
             self.log(f"✅ Ranking retrieved: {len(data)} entries")
 
-    def test_ticket_purchase(self):
-        """Test ticket purchase flow"""
-        self.log("=== Testing Ticket Purchase ===")
+    def test_user_registration_with_referral(self):
+        """Test user registration with referral code"""
+        self.log("=== Testing User Registration with Referral ===")
         
-        if not self.user_token or not self.active_raffle_id:
-            self.log("❌ Missing user token or raffle ID for purchase test")
+        # First create a user to get a referral code
+        if not self.test_user_registration():
+            return False
+        
+        # Get the referral code from the first user
+        if not self.user_token:
             return False
         
         headers = {'Authorization': f'Bearer {self.user_token}'}
+        success, data, _ = self.make_request('GET', '/referrals/my-info', headers=headers)
         
-        # Try to buy 3 tickets (smallest package)
-        purchase_data = {
-            "raffle_id": self.active_raffle_id,
-            "package_tickets": 3
+        if not success:
+            self.log("❌ Could not get referral info")
+            return False
+        
+        referral_code = data.get('referral_code')
+        if not referral_code:
+            self.log("❌ No referral code found")
+            return False
+        
+        # Create second user with referral
+        second_user_data = {
+            "first_name": "Referred",
+            "last_name": "User",
+            "email": f"referred_{datetime.now().strftime('%H%M%S')}@test.com",
+            "phone": "3009876543",
+            "document_number": "9876543210",
+            "birth_date": "1995-01-01",
+            "password": "TestPass123!",
+            "referred_by": referral_code
         }
         
-        success, data, _ = self.make_request('POST', '/tickets/buy', purchase_data, headers=headers, expected_status=200)
+        success, data, _ = self.make_request('POST', '/auth/register', second_user_data)
         if success:
-            self.log(f"✅ Ticket purchase successful")
-            self.log(f"   Tickets: {data.get('total_tickets', 0)}")
-            self.log(f"   Amount: {data.get('amount_paid', 0)} COP")
-            self.log(f"   Numbers: {', '.join(data.get('ticket_numbers', [])[:3])}...")
+            self.log(f"✅ User registration with referral successful")
+            self.log(f"   Referral code used: {referral_code}")
             return True
         else:
-            self.log("❌ Ticket purchase failed")
+            self.log("❌ User registration with referral failed")
             return False
 
     def test_user_tickets(self):
