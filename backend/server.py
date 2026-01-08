@@ -256,6 +256,17 @@ async def get_admin_user(user = Depends(get_current_user)):
 def generate_verification_code() -> str:
     return str(random.randint(100000, 999999))
 
+def generate_referral_code() -> str:
+    """Generate a unique referral code like ALDIA-ABC123"""
+    chars = string.ascii_uppercase + string.digits
+    code = ''.join(random.choices(chars, k=6))
+    return f"ALDIA-{code}"
+
+def get_current_month_start() -> datetime:
+    """Get the first day of the current month"""
+    now = datetime.now(timezone.utc)
+    return datetime(now.year, now.month, 1, tzinfo=timezone.utc)
+
 # ============ RNG (Random Number Generator) ============
 
 class SecureRNG:
