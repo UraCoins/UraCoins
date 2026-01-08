@@ -1,0 +1,148 @@
+{
+  "identity": {
+    "name": "AlDía",
+    "persona": "The Friendly Neighbor",
+    "tone": "Trustworthy, Transparent, Exciting, Simple",
+    "target_audience": "Colombians 16-80+ (Inclusive Design Focus)"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Public Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+      "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-semibold",
+      "h4": "text-xl md:text-2xl font-medium",
+      "body_lg": "text-lg leading-relaxed",
+      "body_base": "text-base leading-relaxed",
+      "caption": "text-sm text-muted-foreground"
+    },
+    "rules": [
+      "Headings must use 'Outfit'.",
+      "Body text must use 'Public Sans'.",
+      "Minimum font size for interactive elements is 16px (prevent iOS zoom).",
+      "Use 'tracking-tight' for headings larger than 24px."
+    ]
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#06B6D4",
+        "foreground": "#FFFFFF",
+        "hover": "#0891B2",
+        "description": "Cyan-500: Main Brand Color (Turquoise)"
+      },
+      "secondary": {
+        "DEFAULT": "#1E293B",
+        "foreground": "#FFFFFF",
+        "description": "Slate-800: Trust, Text, Footer"
+      },
+      "accent": {
+        "DEFAULT": "#F97316",
+        "foreground": "#FFFFFF",
+        "description": "Orange-500: Urgency, Time Remaining, Callouts"
+      },
+      "background": {
+        "DEFAULT": "#F8FAFC",
+        "paper": "#FFFFFF",
+        "description": "Slate-50: App Background"
+      },
+      "success": {
+        "DEFAULT": "#10B981",
+        "description": "Emerald-500: Winning, Success"
+      },
+      "destructive": {
+        "DEFAULT": "#F43F5E",
+        "description": "Rose-500: Errors, Alerts"
+      },
+      "muted": {
+        "DEFAULT": "#F1F5F9",
+        "foreground": "#64748B",
+        "description": "Slate-100: Secondary backgrounds"
+      }
+    },
+    "gradients": {
+      "brand": "bg-gradient-to-r from-cyan-500 to-blue-600",
+      "gold": "bg-gradient-to-b from-amber-300 to-amber-500 (Use sparingly for prizes only)"
+    }
+  },
+  "layout": {
+    "container": "max-w-md mx-auto md:max-w-5xl px-4 md:px-8",
+    "spacing": {
+      "section": "py-12 md:py-20",
+      "component": "p-6 md:p-8",
+      "gap": "gap-6 md:gap-8"
+    },
+    "radius": {
+      "default": "rounded-2xl",
+      "button": "rounded-full",
+      "card": "rounded-xl"
+    },
+    "grid_strategy": "Mobile-first single column. Tablet/Desktop: Bento grid with 'Tetris' logic (See Spacing Strategy)."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 rounded-full text-lg font-medium shadow-lg shadow-cyan-500/20 transition-transform active:scale-95",
+      "secondary": "bg-white text-slate-900 border-2 border-slate-200 hover:bg-slate-50 h-12 px-8 rounded-full text-lg font-medium",
+      "ghost": "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
+    },
+    "cards": {
+      "base": "bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-200 rounded-2xl p-6",
+      "interactive": "cursor-pointer hover:border-cyan-200 hover:ring-2 hover:ring-cyan-100 transition-all"
+    },
+    "inputs": {
+      "base": "h-12 bg-slate-50 border-slate-200 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 rounded-xl text-lg px-4"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "soft": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+      "glow": "shadow-[0_0_20px_rgba(6,182,212,0.3)]"
+    },
+    "textures": "Use subtle noise overlay on solid backgrounds to reduce digital flatness.",
+    "glassmorphism": "backdrop-blur-xl bg-white/80 border border-white/20 shadow-sm (Use for sticky headers)"
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover": "hover:-translate-y-1 hover:shadow-lg",
+    "micro_interactions": "Active states on buttons (scale-95). Success checkmarks animate in."
+  },
+  "accessibility": {
+    "contrast": "Ensure 4.5:1 contrast ratio for text.",
+    "touch_targets": "Minimum 44x44px for all interactive elements.",
+    "text_scaling": "Support dynamic type. Do not fix heights on text containers.",
+    "focus_states": "Visible focus rings (ring-2 ring-offset-2 ring-cyan-500) for keyboard navigation."
+  },
+  "image_urls": {
+    "hero_celebration": "https://images.unsplash.com/photo-1609922565823-82bd31c72720?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "winner_joy": "https://images.unsplash.com/photo-1761487184147-1a1b17af05d5?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "community_flag": "https://images.unsplash.com/photo-1676401866670-e92dfab06e70?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "parade_fun": "https://images.unsplash.com/photo-1583166614230-ce6c3a0d20b5?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "secure_shield_3d": "https://images.unsplash.com/photo-1696013910376-c56f76dd8178?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "confetti_bg": "https://images.unsplash.com/photo-1761505976134-e7d71f8747b9?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "logo_url": "https://customer-assets.emergentagent.com/job_c3464ba8-5a89-41fc-9f12-72a11cc6063b/artifacts/hu8fw5xx_LOGO%20ALDIA.PNG"
+  },
+  "instructions_to_main_agent": [
+    "1. THEME: Force LIGHT MODE. Dark mode is optional/secondary. The app must feel bright, clean, and safe.",
+    "2. LAYOUT: Use a 'Mobile-First' approach. The desktop view should be a centered 'App Container' (max-w-md) for the main flow, or a dashboard grid for admin.",
+    "3. NAVIGATION: Bottom Navigation Bar for mobile (Home, My Tickets, Profile).",
+    "4. FORMS: Break long forms (Claim Prize) into steps (Wizard pattern). One big question per screen.",
+    "5. TRUST: Always show 'Secure Connection' or 'Verified RNG' badges near payment/play buttons.",
+    "6. COMPONENTS: Use Shadcn UI but override the radius to 'rounded-2xl' and 'rounded-full' to match the friendly persona.",
+    "7. DATA-TESTID: Add 'data-testid' to ALL interactive elements (buttons, inputs, links)."
+  ],
+  "universal_guidelines": [
+    "Don't make generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects with backdrop filters.",
+    "NEVER use AI assistant Emoji characters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Prioritize using pre-existing components from src/components/ui.",
+    "Components MUST use named exports.",
+    "Use 'sonner' for toasts."
+  ]
+}
