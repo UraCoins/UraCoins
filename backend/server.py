@@ -15,6 +15,8 @@ import secrets
 import jwt
 import bcrypt
 import random
+import string
+import calendar
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -28,6 +30,14 @@ db = client[os.environ['DB_NAME']]
 JWT_SECRET = os.environ.get('JWT_SECRET', 'aldia-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24 * 7  # 7 days
+
+# Nequi Configuration
+NEQUI_NUMBER = "3013375420"
+NEQUI_HOLDER = "AlDía Rifas"
+
+# Referral Configuration
+REFERRALS_FOR_FREE_TICKET = 20
+MONTHLY_REFERRAL_PRIZE = 1000000  # $1,000,000 COP
 
 # Create the main app
 app = FastAPI(title="AlDía - Rifas Digitales")
@@ -167,6 +177,44 @@ class CreateRaffleRequest(BaseModel):
     prize_amount: int = 1000000
     total_tickets: int = 1000
     ticket_price: int = 2000
+
+class ReferralResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    referral_code: str
+    referral_link: str
+    total_referrals: int
+    monthly_referrals: int
+    free_tickets_earned: int
+    pending_tickets: int  # referrals % 20
+
+class ReferralRankingEntry(BaseModel):
+    user_id: str
+    user_name: str
+    monthly_referrals: int
+    position: int
+
+class PaymentInfoResponse(BaseModel):
+    nequi_number: str
+    nequi_holder: str
+    amount: int
+    reference: str
+
+class SubmitPaymentProofRequest(BaseModel):
+    purchase_id: str
+    proof_description: str  # In real app, this would be file upload
+
+class PurchaseWithProofResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    raffle_id: str
+    user_id: str
+    tickets_purchased: int
+    bonus_tickets: int
+    total_tickets: int
+    amount_paid: int
+    status: str  # pending_payment, pending_approval, approved, rejected
+    payment_proof: Optional[str] = None
+    created_at: str
 
 # ============ HELPER FUNCTIONS ============
 
