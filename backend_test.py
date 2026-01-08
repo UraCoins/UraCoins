@@ -257,12 +257,9 @@ class AlDiaAPITester:
         """Test user registration with referral code"""
         self.log("=== Testing User Registration with Referral ===")
         
-        # First create a user to get a referral code
-        if not self.test_user_registration():
-            return False
-        
-        # Get the referral code from the first user
+        # Get the referral code from the current user
         if not self.user_token:
+            self.log("❌ No user token for referral test")
             return False
         
         headers = {'Authorization': f'Bearer {self.user_token}'}
@@ -278,13 +275,13 @@ class AlDiaAPITester:
             return False
         
         # Create second user with referral
-        timestamp2 = datetime.now().strftime('%H%M%S') + "2"
+        timestamp2 = datetime.now().strftime('%H%M%S%f')[:8]  # More unique timestamp
         second_user_data = {
             "first_name": "Referred",
             "last_name": "User",
             "email": f"referred_{timestamp2}@test.com",
-            "phone": f"300{timestamp2}",  # Unique phone
-            "document_number": f"987654{timestamp2}",  # Unique document
+            "phone": f"301{timestamp2}",  # Different prefix
+            "document_number": f"987654{timestamp2}",
             "birth_date": "1995-01-01",
             "password": "TestPass123!",
             "referred_by": referral_code
