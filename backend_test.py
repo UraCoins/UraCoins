@@ -19,12 +19,13 @@ class AlDiaAPITester:
         # Test data
         self.admin_token = None
         self.user_token = None
+        timestamp = datetime.now().strftime('%H%M%S')
         self.test_user_data = {
             "first_name": "Test",
             "last_name": "User",
-            "email": f"test_{datetime.now().strftime('%H%M%S')}@test.com",
-            "phone": "3001234567",
-            "document_number": "1234567890",
+            "email": f"test_{timestamp}@test.com",
+            "phone": f"300{timestamp}",  # Unique phone number
+            "document_number": f"123456{timestamp}",  # Unique document
             "birth_date": "1995-01-01",
             "password": "TestPass123!"
         }
