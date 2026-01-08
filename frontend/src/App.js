@@ -147,6 +147,22 @@ function App() {
             </AdminRoute>
           } />
           
+          <Route path="/admin/payments" element={
+            <AdminRoute>
+              <AppLayout showNav={false}>
+                <AdminPayments />
+              </AppLayout>
+            </AdminRoute>
+          } />
+          
+          <Route path="/admin/referrals" element={
+            <AdminRoute>
+              <AppLayout showNav={false}>
+                <AdminReferrals />
+              </AppLayout>
+            </AdminRoute>
+          } />
+          
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
