@@ -104,6 +104,14 @@ function App() {
             </ProtectedRoute>
           } />
           
+          <Route path="/referrals" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <ReferralsPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
           <Route path="/claim/:raffleId" element={
             <ProtectedRoute>
               <AppLayout showNav={false}>
