@@ -1,53 +1,157 @@
-import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "sonner";
+import { AuthProvider } from "./context/AuthContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminRoute } from "./components/AdminRoute";
+
+// Pages
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import VerifyPhonePage from "./pages/VerifyPhonePage";
+import BuyTicketsPage from "./pages/BuyTicketsPage";
+import MyTicketsPage from "./pages/MyTicketsPage";
+import RankingPage from "./pages/RankingPage";
+import HistoryPage from "./pages/HistoryPage";
+import ProfilePage from "./pages/ProfilePage";
+import ClaimPrizePage from "./pages/ClaimPrizePage";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminRaffles from "./pages/admin/AdminRaffles";
+import AdminClaims from "./pages/admin/AdminClaims";
+
+// Components
+import { BottomNav } from "./components/BottomNav";
+import { Header } from "./components/Header";
+
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+function AppLayout({ children, showNav = true, showHeader = true }) {
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="min-h-screen bg-background">
+      {showHeader && <Header />}
+      <main className="pb-20">
+        {children}
+      </main>
+      {showNav && <BottomNav />}
     </div>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          {/* Public Routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          
+          {/* Protected Routes */}
+          <Route path="/" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <HomePage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/verify-phone" element={
+            <ProtectedRoute>
+              <AppLayout showNav={false}>
+                <VerifyPhonePage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/buy/:raffleId" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <BuyTicketsPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/my-tickets" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <MyTicketsPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/ranking" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <RankingPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/history" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <HistoryPage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <AppLayout>
+                <ProfilePage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/claim/:raffleId" element={
+            <ProtectedRoute>
+              <AppLayout showNav={false}>
+                <ClaimPrizePage />
+              </AppLayout>
+            </ProtectedRoute>
+          } />
+          
+          {/* Admin Routes */}
+          <Route path="/admin" element={
+            <AdminRoute>
+              <AppLayout showNav={false}>
+                <AdminDashboard />
+              </AppLayout>
+            </AdminRoute>
+          } />
+          
+          <Route path="/admin/raffles" element={
+            <AdminRoute>
+              <AppLayout showNav={false}>
+                <AdminRaffles />
+              </AppLayout>
+            </AdminRoute>
+          } />
+          
+          <Route path="/admin/claims" element={
+            <AdminRoute>
+              <AppLayout showNav={false}>
+                <AdminClaims />
+              </AppLayout>
+            </AdminRoute>
+          } />
+          
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        
+        <Toaster 
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: '#1e293b',
+              color: '#fff',
+              borderRadius: '12px',
+            },
+          }}
+        />
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
