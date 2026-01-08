@@ -2,7 +2,7 @@
 ## Product Requirements Document (PRD)
 
 ### Fecha de Inicio: 2025-01-08
-### Versión: MVP 1.0
+### Versión: MVP 1.1
 
 ---
 
@@ -21,7 +21,7 @@ AlDía es una app de rifas promocionales digitales donde los usuarios compran ti
 - **Pain Points**: Desconfianza en sistemas de rifa tradicionales, procesos complicados
 
 ### Administrador
-- **Rol**: Gestiona sorteos, aprueba reclamos, monitorea ventas
+- **Rol**: Gestiona sorteos, aprueba pagos y reclamos, monitorea ventas
 - **Necesidad**: Dashboard claro para ver métricas y ejecutar sorteos
 - **Acceso**: Panel admin con autenticación especial
 
@@ -38,6 +38,12 @@ AlDía es una app de rifas promocionales digitales donde los usuarios compran ti
 - Sorteo automático al llegar al 100% de tickets vendidos
 - Countdown de 10 minutos antes del sorteo
 
+### Sistema de Referidos
+- Código único por usuario: ALDIA-XXXXXX
+- 20 referidos = 1 ticket GRATIS
+- Premio mensual: $1.000.000 al top referidor
+- Reset mensual del contador
+
 ### Requisitos Legales
 - Cumplimiento Ley 1581 de 2012 (Colombia)
 - Edad mínima: 16 años
@@ -46,7 +52,7 @@ AlDía es una app de rifas promocionales digitales donde los usuarios compran ti
 
 ---
 
-## 4. Lo Implementado (MVP 1.0)
+## 4. Lo Implementado (MVP 1.1)
 
 ### Backend (FastAPI + MongoDB)
 - [x] Autenticación JWT (registro/login)
@@ -58,59 +64,62 @@ AlDía es una app de rifas promocionales digitales donde los usuarios compran ti
 - [x] Sistema de reclamo de premios (4 pasos)
 - [x] Panel administrativo completo
 - [x] Logs de auditoría para RNG
+- [x] **Sistema de referidos completo**
+- [x] **Pago con Nequi manual (número: 3013375420)**
+- [x] **Admin aprobación de pagos**
 
 ### Frontend (React + Tailwind)
 - [x] Login/Registro con validación de edad
 - [x] Verificación de teléfono con OTP
 - [x] Home con sorteo activo y progreso
 - [x] Compra de tickets con selección de paquetes
+- [x] **Flujo de pago Nequi con instrucciones**
 - [x] Mis Tickets con historial
 - [x] Ranking de top compradores
 - [x] Historial de sorteos completados
 - [x] Perfil de usuario
 - [x] Flujo de reclamo de premio (wizard 4 pasos)
+- [x] **Página de referidos (código, compartir, ranking)**
 - [x] Panel Admin: Dashboard, Sorteos, Reclamos
+- [x] **Admin: Pagos pendientes de aprobación**
+- [x] **Admin: Ranking de referidos mensual**
 - [x] UI 100% responsive (mobile-first)
-- [x] Bottom navigation para móvil
+- [x] Bottom navigation con "Invitar"
 - [x] Diseño accesible con touch targets 44px+
+- [x] **Logo con fondo oscuro (sin gris)**
 
-### Integraciones
-- [x] MongoDB para persistencia
-- [ ] SendGrid para emails (playbook listo, requiere API key)
-- [ ] Twilio para SMS (playbook listo, requiere API key)
-- [x] Pagos SIMULADOS para MVP
+### Pagos
+- [x] Nequi manual: Usuario paga a 3013375420, admin aprueba
+- [ ] Nequi API (futuro)
 
 ---
 
 ## 5. Backlog Priorizado
 
 ### P0 - Crítico para Producción
-- [ ] Integrar Nequi para pagos reales
-- [ ] Configurar SendGrid con API key real
-- [ ] Configurar Twilio con API key real
+- [ ] Integrar Nequi API para validación automática
+- [ ] Configurar Twilio para SMS reales
 - [ ] Implementar auto-ejecución del sorteo al 100%
 
 ### P1 - Importante
 - [ ] Notificaciones push en app
 - [ ] Historial detallado de transacciones
 - [ ] Exportar logs de RNG para auditoría
-- [ ] Sistema de referidos
 
 ### P2 - Nice to Have
 - [ ] PWA (Progressive Web App) para instalación
 - [ ] Modo oscuro
 - [ ] Múltiples métodos de pago (PSE, tarjeta)
-- [ ] Estadísticas avanzadas para admin
 
 ---
 
 ## 6. Próximos Pasos
 
-1. **Obtener API Keys**: SendGrid, Twilio, Nequi
-2. **Configurar dominio personalizado** para producción
-3. **Testing con usuarios reales** en Colombia
-4. **Revisar cumplimiento legal** con abogado colombiano
-5. **Implementar auto-ejecución** de sorteos con worker en background
+1. **Pago Nequi**: Actualmente manual con número 3013375420
+2. **Testing con usuarios reales** en Colombia
+3. **Revisar cumplimiento legal** con abogado colombiano
+4. **Implementar auto-ejecución** de sorteos con background worker
+5. **Configurar dominio** para links de referidos personalizados
 
 ---
 
@@ -120,9 +129,9 @@ AlDía es una app de rifas promocionales digitales donde los usuarios compran ti
 - Email: `admin@aldia.co`
 - Password: `Admin123!`
 
-### Endpoints de Setup (solo desarrollo)
-- `POST /api/setup/create-admin` - Crear admin
-- `POST /api/setup/create-sample-raffle` - Crear sorteo de prueba
+### Nequi para Pagos
+- Número: `3013375420`
+- Titular: `AlDía Rifas`
 
 ---
 
@@ -135,10 +144,9 @@ Backend (FastAPI)
     ↓
 MongoDB (Persistencia)
     ↓
-Integraciones Externas:
-  - SendGrid (Email)
-  - Twilio (SMS)
-  - Nequi (Pagos) [Pendiente]
+Integraciones:
+  - Twilio (SMS) [Pendiente config]
+  - Nequi (Pagos manuales ✓)
 ```
 
 ---
