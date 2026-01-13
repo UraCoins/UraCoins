@@ -50,7 +50,7 @@ TICKET_PRICE = 2500  # $2,500 COP
 COUNTDOWN_MINUTES = 3  # 3 minutos para el sorteo
 
 # Create the main app
-app = FastAPI(title="AlDía - Rifas Digitales")
+app = FastAPI(title="TuPrima - La que alegra el día")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
