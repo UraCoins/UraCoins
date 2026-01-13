@@ -27,17 +27,27 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # JWT Config
-JWT_SECRET = os.environ.get('JWT_SECRET', 'aldia-secret-key-change-in-production')
+JWT_SECRET = os.environ.get('JWT_SECRET', 'tuprima-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24 * 7  # 7 days
 
-# Nequi Configuration
+# Payment Configuration
 NEQUI_NUMBER = "3013375420"
-NEQUI_HOLDER = "AlDía Rifas"
+NEQUI_HOLDER = "TuPrima"
 
 # Referral Configuration
 REFERRALS_FOR_FREE_TICKET = 20
 MONTHLY_REFERRAL_PRIZE = 1000000  # $1,000,000 COP
+
+# Prize Configuration
+PRIZE_MAJOR = 1000000  # $1,000,000 COP
+PRIZE_INVERTED = 200000  # $200,000 COP (número invertido)
+PRIZE_TOP_BUYER = 100000  # $100,000 COP
+TOTAL_PRIZES = 1300000  # $1,300,000 COP
+
+# Ticket Configuration
+TICKET_PRICE = 2500  # $2,500 COP
+COUNTDOWN_MINUTES = 3  # 3 minutos para el sorteo
 
 # Create the main app
 app = FastAPI(title="AlDía - Rifas Digitales")
