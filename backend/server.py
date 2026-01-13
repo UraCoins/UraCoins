@@ -1057,28 +1057,32 @@ async def get_all_raffles(admin = Depends(get_admin_user)):
 @api_router.post("/setup/create-admin")
 async def create_admin_user():
     """Create initial admin user - should be disabled in production"""
-    existing = await db.users.find_one({"email": "admin@aldia.co"})
+    existing = await db.users.find_one({"email": "admin@tuprima.co"})
     if existing:
-        return {"message": "Admin ya existe", "email": "admin@aldia.co"}
+        return {"message": "Admin ya existe", "email": "admin@tuprima.co"}
     
     admin_id = str(uuid.uuid4())
+    referral_code = generate_referral_code()
     admin_doc = {
         "id": admin_id,
-        "email": "admin@aldia.co",
+        "email": "admin@tuprima.co",
         "password": hash_password("Admin123!"),
         "phone": "+573001234567",
         "first_name": "Admin",
-        "last_name": "AlDía",
+        "last_name": "TuPrima",
         "document_number": "0000000000",
         "birth_date": "1990-01-01",
         "is_verified": True,
         "is_admin": True,
+        "referral_code": referral_code,
+        "total_referrals": 0,
+        "free_tickets_earned": 0,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
     await db.users.insert_one(admin_doc)
     
-    return {"message": "Admin creado", "email": "admin@aldia.co", "password": "Admin123!"}
+    return {"message": "Admin creado", "email": "admin@tuprima.co", "password": "Admin123!"}
 
 @api_router.post("/setup/create-sample-raffle")
 async def create_sample_raffle():
@@ -1090,16 +1094,22 @@ async def create_sample_raffle():
     raffle_id = str(uuid.uuid4())
     raffle_doc = {
         "id": raffle_id,
-        "name": "Sorteo AlDía #1",
-        "description": "¡Participa y gana $1.000.000 COP! Sorteo automático cuando se vendan todos los tickets.",
-        "prize_amount": 1000000,
-        "total_tickets": 100,  # Small for testing
+        "name": "Sorteo TuPrima #1",
+        "description": "¡Hoy alguien gana $1.000.000! La barra se llena... el sorteo se acerca.",
+        "prize_amount": PRIZE_MAJOR,
+        "prize_inverted": PRIZE_INVERTED,
+        "prize_top_buyer": PRIZE_TOP_BUYER,
+        "total_prizes": TOTAL_PRIZES,
+        "total_tickets": 1000,
         "sold_tickets": 0,
-        "ticket_price": 2000,
+        "ticket_price": TICKET_PRICE,
         "status": "active",
         "countdown_end": None,
         "winner_ticket": None,
         "winner_user_id": None,
+        "inverted_winner_ticket": None,
+        "inverted_winner_user_id": None,
+        "top_buyer_user_id": None,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
@@ -1111,7 +1121,7 @@ async def create_sample_raffle():
 
 @api_router.get("/")
 async def root():
-    return {"message": "AlDía API v1.0", "status": "running"}
+    return {"message": "TuPrima API v1.0 - La que alegra el día", "status": "running"}
 
 @api_router.get("/health")
 async def health_check():
