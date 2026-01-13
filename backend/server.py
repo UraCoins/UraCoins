@@ -361,11 +361,11 @@ def generate_ticket_numbers(count: int, existing_numbers: set, total_tickets: in
 # ============ PACKAGE OPTIONS ============
 
 PACKAGE_OPTIONS = [
-    PackageOption(tickets=3, bonus_tickets=0, total_tickets=3, price=6000, label="3 tickets"),
-    PackageOption(tickets=5, bonus_tickets=0, total_tickets=5, price=10000, label="5 tickets"),
-    PackageOption(tickets=10, bonus_tickets=2, total_tickets=12, price=18000, label="10 + 2 GRATIS"),
-    PackageOption(tickets=20, bonus_tickets=4, total_tickets=24, price=36000, label="20 + 4 GRATIS"),
-    PackageOption(tickets=50, bonus_tickets=7, total_tickets=57, price=85000, label="50 + 7 GRATIS"),
+    PackageOption(tickets=3, bonus_tickets=0, total_tickets=3, price=7500, label="3 tickets"),
+    PackageOption(tickets=5, bonus_tickets=0, total_tickets=5, price=12500, label="5 tickets"),
+    PackageOption(tickets=10, bonus_tickets=2, total_tickets=12, price=25000, label="10 + 2 GRATIS"),
+    PackageOption(tickets=20, bonus_tickets=4, total_tickets=24, price=50000, label="20 + 4 GRATIS"),
+    PackageOption(tickets=50, bonus_tickets=7, total_tickets=57, price=125000, label="50 + 7 GRATIS"),
 ]
 
 def get_package_by_tickets(tickets: int) -> Optional[PackageOption]:
