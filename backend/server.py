@@ -1373,7 +1373,7 @@ async def approve_payment(purchase_id: str, admin = Depends(get_admin_user)):
     
     progress = (new_sold / raffle["total_tickets"]) * 100
     if progress >= 100:
-        countdown_end = datetime.now(timezone.utc) + timedelta(minutes=10)
+        countdown_end = datetime.now(timezone.utc) + timedelta(minutes=COUNTDOWN_MINUTES)
         update_data["status"] = "countdown"
         update_data["countdown_end"] = countdown_end.isoformat()
     
