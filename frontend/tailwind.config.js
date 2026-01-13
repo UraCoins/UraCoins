@@ -49,17 +49,17 @@ module.exports = {
     				'4': 'hsl(var(--chart-4))',
     				'5': 'hsl(var(--chart-5))'
     			},
-    			cyan: {
-    				50: '#ecfeff',
-    				100: '#cffafe',
-    				200: '#a5f3fc',
-    				300: '#67e8f9',
-    				400: '#22d3ee',
-    				500: '#06b6d4',
-    				600: '#0891b2',
-    				700: '#0e7490',
-    				800: '#155e75',
-    				900: '#164e63'
+    			emerald: {
+    				50: '#ecfdf5',
+    				100: '#d1fae5',
+    				200: '#a7f3d0',
+    				300: '#6ee7b7',
+    				400: '#34d399',
+    				500: '#10b981',
+    				600: '#059669',
+    				700: '#047857',
+    				800: '#065f46',
+    				900: '#064e3b'
     			},
     			slate: {
     				50: '#f8fafc',
@@ -89,7 +89,7 @@ module.exports = {
     		},
     		boxShadow: {
     			soft: '0 8px 30px rgb(0 0 0 / 0.04)',
-    			glow: '0 0 20px rgba(6, 182, 212, 0.3)'
+    			glow: '0 0 20px rgba(16, 185, 129, 0.3)'
     		},
     		animation: {
     			'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
