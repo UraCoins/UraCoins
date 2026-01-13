@@ -140,7 +140,7 @@ export default function HomePage() {
       {/* Active Raffle Card */}
       {raffle && (
         <Card className="card-base overflow-hidden" data-testid="active-raffle-card">
-          <div className="bg-gradient-to-r from-cyan-500 to-cyan-600 p-6 text-white">
+          <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 p-6 text-white">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-medium opacity-90">Sorteo Activo</span>
               <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium">
