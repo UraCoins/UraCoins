@@ -5,7 +5,6 @@ import { PackageCard } from '../components/PackageCard';
 import { ProgressBar } from '../components/ProgressBar';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Input } from '../components/ui/input';
 import { Skeleton } from '../components/ui/skeleton';
 import { toast } from 'sonner';
 import { 
@@ -17,8 +16,17 @@ import {
   Shield,
   Copy,
   Clock,
-  Smartphone
+  Smartphone,
+  Zap
 } from 'lucide-react';
+
+// Get rank color based on ticket count
+const getRankInfo = (count) => {
+  if (count >= 11) return { color: 'purple', message: 'Nivel Pro activado', bg: 'bg-purple-100', text: 'text-purple-700' };
+  if (count >= 6) return { color: 'green', message: 'Estás fuerte hoy', bg: 'bg-emerald-100', text: 'text-emerald-700' };
+  if (count >= 3) return { color: 'blue', message: 'Ya juegas en serio', bg: 'bg-blue-100', text: 'text-blue-700' };
+  return { color: 'gray', message: 'Estás participando', bg: 'bg-slate-100', text: 'text-slate-600' };
+};
 
 export default function BuyTicketsPage() {
   const { raffleId } = useParams();
@@ -30,8 +38,7 @@ export default function BuyTicketsPage() {
   const [packages, setPackages] = useState([]);
   const [selectedPackage, setSelectedPackage] = useState(null);
   
-  // Payment flow state
-  const [step, setStep] = useState('select'); // select, payment, proof, pending, complete
+  const [step, setStep] = useState('select');
   const [purchaseId, setPurchaseId] = useState(null);
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [purchasedTickets, setPurchasedTickets] = useState([]);
@@ -70,7 +77,6 @@ export default function BuyTicketsPage() {
       const result = await api.buyTickets(raffleId, selectedPackage.tickets);
       setPurchaseId(result.id);
       
-      // Get payment info
       const payment = await api.getPaymentInfo(result.id);
       setPaymentInfo(payment);
       setStep('payment');
@@ -120,6 +126,8 @@ export default function BuyTicketsPage() {
     }).format(amount);
   };
 
+  const rankInfo = selectedPackage ? getRankInfo(selectedPackage.total_tickets) : getRankInfo(0);
+
   if (loading) {
     return (
       <div className="page-container pt-6 space-y-4">
@@ -135,15 +143,15 @@ export default function BuyTicketsPage() {
     return (
       <div className="page-container pt-6">
         <Card className="card-base text-center py-8" data-testid="payment-pending">
-          <Clock className="w-20 h-20 text-amber-500 mx-auto mb-4 animate-pulse" />
+          <Clock className="w-20 h-20 text-emerald-500 mx-auto mb-4 animate-pulse" />
           <h2 className="heading-2 mb-2">Verificando Pago</h2>
           <p className="text-muted-foreground mb-6">
             Tu comprobante está siendo revisado.<br/>
             Tus tickets serán asignados en minutos.
           </p>
           
-          <div className="bg-amber-50 rounded-xl p-4 mb-6 text-left">
-            <p className="text-sm text-amber-800">
+          <div className="bg-emerald-50 rounded-xl p-4 mb-6 text-left">
+            <p className="text-sm text-emerald-800">
               <strong>Referencia:</strong> {paymentInfo?.reference}<br/>
               <strong>Monto:</strong> {formatCurrency(paymentInfo?.amount)}<br/>
               <strong>Tickets:</strong> {selectedPackage?.total_tickets}
@@ -194,15 +202,13 @@ export default function BuyTicketsPage() {
           </CardHeader>
           
           <CardContent className="space-y-6">
-            {/* Amount */}
-            <div className="text-center p-4 bg-slate-50 rounded-xl">
+            <div className="text-center p-4 bg-emerald-50 rounded-xl">
               <p className="text-sm text-muted-foreground mb-1">Total a pagar</p>
               <p className="text-3xl font-bold text-primary">
                 {formatCurrency(paymentInfo?.amount)}
               </p>
             </div>
 
-            {/* Nequi Number */}
             <div className="space-y-2">
               <label className="text-sm font-medium">Número Nequi</label>
               <div className="flex items-center gap-2">
@@ -224,7 +230,6 @@ export default function BuyTicketsPage() {
               </p>
             </div>
 
-            {/* Reference */}
             <div className="space-y-2">
               <label className="text-sm font-medium">Referencia (incluir en descripción)</label>
               <div className="flex items-center gap-2">
@@ -243,7 +248,6 @@ export default function BuyTicketsPage() {
               </div>
             </div>
 
-            {/* Instructions */}
             <div className="bg-blue-50 rounded-xl p-4">
               <h4 className="font-semibold text-blue-800 mb-2">Instrucciones:</h4>
               <ol className="text-sm text-blue-700 space-y-1 list-decimal list-inside">
@@ -254,7 +258,6 @@ export default function BuyTicketsPage() {
               </ol>
             </div>
 
-            {/* Confirm Payment */}
             <Button
               onClick={handleSubmitProof}
               disabled={submittingProof}
@@ -293,35 +296,53 @@ export default function BuyTicketsPage() {
         Volver
       </Button>
 
-      {/* Raffle Info */}
-      <Card className="card-base" data-testid="raffle-info">
+      {/* Header */}
+      <div className="text-center">
+        <h1 className="heading-3 mb-2">Elige tus tickets</h1>
+        <p className="text-muted-foreground">Entre más tickets, más oportunidades</p>
+      </div>
+
+      {/* Rank Preview */}
+      {selectedPackage && (
+        <Card className={`${rankInfo.bg} border-none`} data-testid="rank-preview">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Zap className={`w-6 h-6 ${rankInfo.text}`} />
+              <div>
+                <p className="text-xs text-muted-foreground">Con {selectedPackage.total_tickets} tickets:</p>
+                <p className={`font-bold ${rankInfo.text}`}>{rankInfo.message}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Package Selection */}
+      <div className="space-y-3">
+        {packages.map((pkg) => (
+          <PackageCard
+            key={pkg.tickets}
+            pkg={pkg}
+            selected={selectedPackage?.tickets === pkg.tickets}
+            onSelect={setSelectedPackage}
+          />
+        ))}
+      </div>
+
+      {/* Progress info */}
+      <Card className="card-base bg-slate-50">
         <CardContent className="p-4">
-          <h1 className="heading-4 mb-2">{raffle?.name}</h1>
-          <ProgressBar value={raffle?.progress_percentage || 0} />
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-sm font-medium mb-2">Progreso del sorteo</p>
+          <ProgressBar value={raffle?.progress_percentage || 0} showLabel={false} />
+          <p className="text-xs text-muted-foreground mt-2">
             {raffle?.total_tickets - raffle?.sold_tickets} tickets disponibles
           </p>
         </CardContent>
       </Card>
 
-      {/* Package Selection */}
-      <div>
-        <h2 className="heading-4 mb-4">Selecciona tu paquete</h2>
-        <div className="space-y-3">
-          {packages.map((pkg) => (
-            <PackageCard
-              key={pkg.tickets}
-              pkg={pkg}
-              selected={selectedPackage?.tickets === pkg.tickets}
-              onSelect={setSelectedPackage}
-            />
-          ))}
-        </div>
-      </div>
-
       {/* Order Summary */}
       {selectedPackage && (
-        <Card className="card-base bg-slate-50" data-testid="order-summary">
+        <Card className="card-base" data-testid="order-summary">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg">Resumen</CardTitle>
           </CardHeader>
@@ -331,7 +352,7 @@ export default function BuyTicketsPage() {
               <span>{selectedPackage.tickets}</span>
             </div>
             {selectedPackage.bonus_tickets > 0 && (
-              <div className="flex justify-between text-success">
+              <div className="flex justify-between text-emerald-600">
                 <span>Tickets gratis</span>
                 <span>+{selectedPackage.bonus_tickets}</span>
               </div>
