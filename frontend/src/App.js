@@ -16,6 +16,8 @@ import HistoryPage from "./pages/HistoryPage";
 import ProfilePage from "./pages/ProfilePage";
 import ClaimPrizePage from "./pages/ClaimPrizePage";
 import ReferralsPage from "./pages/ReferralsPage";
+import TermsPage from "./pages/TermsPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminRaffles from "./pages/admin/AdminRaffles";
 import AdminClaims from "./pages/admin/AdminClaims";
