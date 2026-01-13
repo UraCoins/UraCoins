@@ -1,6 +1,14 @@
 import { cn } from '../lib/utils';
 import { Check, Gift } from 'lucide-react';
 
+// Get color based on ticket count
+const getPackageColor = (totalTickets) => {
+  if (totalTickets >= 11) return { border: 'border-purple-300', bg: 'bg-purple-50', badge: 'bg-purple-500' };
+  if (totalTickets >= 6) return { border: 'border-emerald-300', bg: 'bg-emerald-50', badge: 'bg-emerald-500' };
+  if (totalTickets >= 3) return { border: 'border-blue-300', bg: 'bg-blue-50', badge: 'bg-blue-500' };
+  return { border: 'border-slate-200', bg: 'bg-slate-50', badge: 'bg-slate-400' };
+};
+
 export function PackageCard({ 
   pkg, 
   selected, 
@@ -8,6 +16,7 @@ export function PackageCard({
   disabled = false 
 }) {
   const hasBonus = pkg.bonus_tickets > 0;
+  const colors = getPackageColor(pkg.total_tickets);
   
   const formatPrice = (price) => {
     return new Intl.NumberFormat('es-CO', {
@@ -25,14 +34,14 @@ export function PackageCard({
         "w-full p-4 rounded-2xl border-2 transition-all duration-200 text-left relative overflow-hidden",
         "min-touch-target",
         selected 
-          ? "border-primary bg-cyan-50 ring-2 ring-primary/20" 
-          : "border-slate-200 bg-white hover:border-cyan-300 hover:bg-slate-50",
+          ? `${colors.border} ${colors.bg} ring-2 ring-primary/20` 
+          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50",
         disabled && "opacity-50 cursor-not-allowed"
       )}
       data-testid={`package-${pkg.tickets}`}
     >
       {hasBonus && (
-        <div className="absolute top-0 right-0 bg-accent text-white text-xs font-bold px-3 py-1 rounded-bl-xl">
+        <div className={`absolute top-0 right-0 ${colors.badge} text-white text-xs font-bold px-3 py-1 rounded-bl-xl`}>
           <Gift className="w-3 h-3 inline mr-1" />
           +{pkg.bonus_tickets} GRATIS
         </div>
