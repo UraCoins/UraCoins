@@ -125,17 +125,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-slate-100 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         {/* Logo */}
         <div className="text-center">
-          <div className="inline-block bg-slate-800 rounded-xl px-4 py-2 mb-2">
-            <img 
-              src={LOGO_URL} 
-              alt="AlDía" 
-              className="h-14"
-            />
-          </div>
+          <img 
+            src={LOGO_URL} 
+            alt="Tu Prima" 
+            className="h-16 mx-auto mb-2"
+          />
         </div>
 
         {/* Referral Banner */}
@@ -145,7 +143,7 @@ export default function RegisterPage() {
               <Gift className="w-8 h-8 text-primary" />
               <div>
                 <p className="font-medium text-sm">Invitado por <strong>{referrerName}</strong></p>
-                <p className="text-xs text-muted-foreground">¡Bienvenido a AlDía!</p>
+                <p className="text-xs text-muted-foreground">¡Bienvenido a Tu Prima!</p>
               </div>
             </CardContent>
           </Card>
