@@ -19,7 +19,7 @@ import {
   PartyPopper
 } from 'lucide-react';
 
-const LOGO_URL = "https://customer-assets.emergentagent.com/job_c3464ba8-5a89-41fc-9f12-72a11cc6063b/artifacts/hu8fw5xx_LOGO%20ALDIA.PNG";
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_rifaaldia/artifacts/7d6sxz77_Logo%20tu%20prima.png";
 
 export default function HomePage() {
   const { user, isVerified } = useAuth();
