@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
-const LOGO_URL = "https://customer-assets.emergentagent.com/job_c3464ba8-5a89-41fc-9f12-72a11cc6063b/artifacts/hu8fw5xx_LOGO%20ALDIA.PNG";
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_rifaaldia/artifacts/7d6sxz77_Logo%20tu%20prima.png";
 
 export function Header() {
   const { user, isAdmin, logout } = useAuth();
@@ -19,13 +19,11 @@ export function Header() {
     <header className="sticky top-0 z-50 glass-header">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2" data-testid="header-logo">
-          <div className="h-10 w-auto bg-slate-800 rounded-lg px-2 py-1">
-            <img 
-              src={LOGO_URL} 
-              alt="AlDía" 
-              className="h-full w-auto object-contain"
-            />
-          </div>
+          <img 
+            src={LOGO_URL} 
+            alt="Tu Prima" 
+            className="h-10 w-auto"
+          />
         </Link>
 
         <div className="flex items-center gap-3">
