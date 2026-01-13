@@ -41,18 +41,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-slate-100 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="text-center">
-          <div className="inline-block bg-slate-800 rounded-xl px-4 py-2 mb-4">
-            <img 
-              src={LOGO_URL} 
-              alt="AlDía" 
-              className="h-16"
-            />
-          </div>
-          <p className="text-muted-foreground">La suerte es hoy</p>
+          <img 
+            src={LOGO_URL} 
+            alt="Tu Prima" 
+            className="h-20 mx-auto mb-4"
+          />
+          <p className="text-muted-foreground">¡Gana con tu prima!</p>
         </div>
 
         {/* Login Card */}
