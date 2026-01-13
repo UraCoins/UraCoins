@@ -129,7 +129,7 @@ export default function HomePage() {
       {/* No Active Raffle */}
       {!raffle && (
         <Card className="card-base text-center py-12" data-testid="no-raffle">
-          <img src={LOGO_URL} alt="AlDía" className="h-20 mx-auto mb-6 opacity-50" />
+          <img src={LOGO_URL} alt="Tu Prima" className="h-20 mx-auto mb-6 opacity-50" />
           <h2 className="heading-3 text-slate-700 mb-2">No hay sorteo activo</h2>
           <p className="text-muted-foreground">
             Pronto habrá un nuevo sorteo. ¡Mantente atento!
