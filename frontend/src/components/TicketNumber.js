@@ -6,7 +6,7 @@ export function TicketNumber({ number, isWinner = false, className }) {
     <div 
       className={cn(
         "ticket-number inline-flex items-center gap-2",
-        isWinner && "bg-gradient-to-r from-amber-400 to-amber-500 text-slate-900",
+        isWinner && "bg-gradient-to-r from-emerald-400 to-emerald-500 text-white",
         className
       )}
       data-testid={`ticket-${number}`}
